@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CLOE B1 – Phrasal Verbs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.21.4/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.35) !important; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white !important; }
+    .print-area { background: white !important; color: black !important; padding: 20px !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ============================================================
+// ⚙️  CONFIGURATION — À personnaliser
+// ============================================================
+const TRAINER_EMAIL = "lovenglishcherbourg@gmail.com";
+
+// EmailJS — créez un compte GRATUIT sur emailjs.com
+// puis remplacez ces 3 valeurs par les vôtres :
+const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";   // ex: "service_abc123"
+const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";  // ex: "template_xyz789"
+const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";   // ex: "aBcDeFgHiJ"
+// ============================================================
+
+const TESTS = [
+  {
+    id:1, title:"Movement Phrasal Verbs", subtitle:"go out · come back · turn around · set off...", icon:"🚶",
+    accent:"#34d399", bg:"#f0fdf4", headerBg:"#064e3b", headerText:"#ecfdf5", cardBg:"#ffffff", text:"#064e3b",
+    questions:[
+      {id:1,sentence:"We ______ at 6am to avoid the traffic.",options:["set up","set out to","set off"],answer:"set off",explanation:"'Set off' means to start a journey. 'Set up' means to establish something.",tip:"🔑 Set off = begin a journey."},
+      {id:2,sentence:"She ______ her parents after spending a year abroad.",options:["came back to","came across","came round to"],answer:"came back to",explanation:"'Come back to' means to return to a place or person.",tip:"🔑 Come back to = return to a place or person."},
+      {id:3,sentence:"He ______ his keys on the way out and had to go back inside.",options:["dropped off","dropped out","dropped by"],answer:"dropped off",explanation:"'Drop off' here means to accidentally leave something somewhere.",tip:"🔑 Drop off = leave something behind / deliver / fall asleep."},
+      {id:4,sentence:"The children ______ the stairs as soon as they heard the doorbell.",options:["ran into","ran over","ran down"],answer:"ran down",explanation:"'Run down' describes movement — going downstairs quickly.",tip:"🔑 Run down = move quickly downward."},
+      {id:5,sentence:"We got lost and had to ______ and take a different route.",options:["turn down","turn back","turn up"],answer:"turn back",explanation:"'Turn back' means to reverse direction and return.",tip:"🔑 Turn back = reverse direction / return the way you came."},
+      {id:6,sentence:"They ______ the village just before dark.",options:["pulled off","pulled into","pulled out"],answer:"pulled into",explanation:"'Pull into' means to drive into and stop at a place.",tip:"🔑 Pull into = drive into and stop at a location."},
+      {id:7,sentence:"I ______ an old friend at the supermarket yesterday.",options:["ran away","ran through","ran into"],answer:"ran into",explanation:"'Run into someone' means to meet someone unexpectedly.",tip:"🔑 Run into = meet someone by chance."},
+      {id:8,sentence:"The plane ______ two hours late because of the storm.",options:["took over","took off","took on"],answer:"took off",explanation:"'Take off' means a plane leaves the ground.",tip:"🔑 Take off = a plane leaves the ground."},
+      {id:9,sentence:"She ______ her coat before sitting down.",options:["took off","took away","took back"],answer:"took off",explanation:"'Take off' clothing means to remove it.",tip:"🔑 Take off = remove clothing."},
+      {id:10,sentence:"He ______ the road to check the map.",options:["pulled over","pulled in","pulled through"],answer:"pulled over",explanation:"'Pull over' means to move to the side of the road and stop.",tip:"🔑 Pull over = stop at the side of the road."}
+    ]
+  },
+  {
+    id:2, title:"Work & Daily Life", subtitle:"carry out · give up · put off · take on...", icon:"💼",
+    accent:"#f97316", bg:"#fff7ed", headerBg:"#431407", headerText:"#fff7ed", cardBg:"#ffffff", text:"#292524",
+    questions:[
+      {id:1,sentence:"The manager asked us to ______ the new safety procedures immediately.",options:["carry out","carry on","carry over"],answer:"carry out",explanation:"'Carry out' means to perform or complete a task.",tip:"🔑 Carry out = perform / complete a task."},
+      {id:2,sentence:"She decided to ______ smoking after her doctor's advice.",options:["give in","give up","give out"],answer:"give up",explanation:"'Give up' means to stop doing something, especially a habit.",tip:"🔑 Give up = stop doing something / quit a habit."},
+      {id:3,sentence:"We had to ______ the meeting until next week.",options:["put off","put away","put through"],answer:"put off",explanation:"'Put off' means to postpone.",tip:"🔑 Put off = postpone / delay."},
+      {id:4,sentence:"The company is ______ new staff for the busy season.",options:["taking over","taking on","taking off"],answer:"taking on",explanation:"'Take on' means to hire new employees or accept new responsibilities.",tip:"🔑 Take on = hire / accept new responsibilities."},
+      {id:5,sentence:"Could you ______ this report before the meeting?",options:["go over","go through with","go along with"],answer:"go over",explanation:"'Go over' means to review or check something carefully.",tip:"🔑 Go over = review / check carefully."},
+      {id:6,sentence:"He ______ a new project even though he was already very busy.",options:["took up","took over","took on"],answer:"took on",explanation:"'Take on' means to accept a new task or responsibility.",tip:"🔑 Take on = accept a new task or responsibility."},
+      {id:7,sentence:"Please ______ your belongings before leaving the office.",options:["pick out","pick on","pick up"],answer:"pick up",explanation:"'Pick up' means to collect or take something.",tip:"🔑 Pick up = collect / take something."},
+      {id:8,sentence:"The project was ______ because of lack of funding.",options:["called off","called up","called out"],answer:"called off",explanation:"'Call off' means to cancel something.",tip:"🔑 Call off = cancel."},
+      {id:9,sentence:"She ______ a new hobby — she started learning pottery.",options:["took on","took up","took over"],answer:"took up",explanation:"'Take up' means to start a new hobby or activity.",tip:"🔑 Take up = start a new hobby or activity."},
+      {id:10,sentence:"He had to ______ working late every night to meet the deadline.",options:["keep up","keep off","keep on"],answer:"keep on",explanation:"'Keep on' means to continue doing something.",tip:"🔑 Keep on = continue doing something."}
+    ]
+  },
+  {
+    id:3, title:"Relationships", subtitle:"get on with · fall out · make up · look after...", icon:"🤝",
+    accent:"#f472b6", bg:"#fdf2f8", headerBg:"#701a75", headerText:"#fdf4ff", cardBg:"#ffffff", text:"#2d1f2d",
+    questions:[
+      {id:1,sentence:"Do you ______ your new colleagues?",options:["get over","get through","get on with"],answer:"get on with",explanation:"'Get on with someone' means to have a good relationship with them.",tip:"🔑 Get on with = have a good relationship with someone."},
+      {id:2,sentence:"They ______ over something silly and didn't speak for a week.",options:["fell for","fell out","fell through"],answer:"fell out",explanation:"'Fall out with someone' means to have an argument and stop being friendly.",tip:"🔑 Fall out = have an argument / stop being friends."},
+      {id:3,sentence:"After the argument, they decided to ______ and forget about it.",options:["make up","make out","make over"],answer:"make up",explanation:"'Make up' means to reconcile after a disagreement.",tip:"🔑 Make up = reconcile after an argument."},
+      {id:4,sentence:"Could you ______ my cat while I'm on holiday?",options:["look after","look into","look up"],answer:"look after",explanation:"'Look after' means to take care of someone or something.",tip:"🔑 Look after = take care of someone or something."},
+      {id:5,sentence:"She really ______ her grandmother — they are very similar.",options:["takes on","takes after","takes over"],answer:"takes after",explanation:"'Take after someone' means to resemble a family member.",tip:"🔑 Take after = resemble a family member."},
+      {id:6,sentence:"He ______ his old school friends at the reunion.",options:["caught on to","caught out","caught up with"],answer:"caught up with",explanation:"'Catch up with someone' means to spend time with someone you haven't seen for a while.",tip:"🔑 Catch up with = reconnect with someone."},
+      {id:7,sentence:"She ______ her best friend when she moved to a new city.",options:["grew apart from","grew up with","grew into"],answer:"grew apart from",explanation:"'Grow apart from someone' means to gradually become less close over time.",tip:"🔑 Grow apart from = gradually become less close."},
+      {id:8,sentence:"He ______ his younger sister every day after school.",options:["looked up to","looked after","looked into"],answer:"looked after",explanation:"'Look after' means to take care of someone.",tip:"🔑 Look after = take care of."},
+      {id:9,sentence:"The children really ______ their uncle — they think he's amazing.",options:["look up to","look after","look into"],answer:"look up to",explanation:"'Look up to someone' means to admire and respect them.",tip:"🔑 Look up to = admire and respect someone."},
+      {id:10,sentence:"They ______ immediately — it was love at first sight.",options:["hit back","hit out","hit it off"],answer:"hit it off",explanation:"'Hit it off with someone' means to immediately like each other and get along well.",tip:"🔑 Hit it off = immediately get along well with someone."}
+    ]
+  },
+  {
+    id:4, title:"Mixed Phrasal Verbs I", subtitle:"A mix of common B1 phrasal verbs", icon:"🔀",
+    accent:"#818cf8", bg:"#eef2ff", headerBg:"#1e1b4b", headerText:"#eef2ff", cardBg:"#ffffff", text:"#1e1b4b",
+    questions:[
+      {id:1,sentence:"The fire alarm ______ in the middle of the night.",options:["went out","went on","went off"],answer:"went off",explanation:"'Go off' means an alarm activates.",tip:"🔑 Go off = alarm activates / food goes bad."},
+      {id:2,sentence:"Don't ______ the milk — put it back in the fridge.",options:["leave off","leave over","leave out"],answer:"leave out",explanation:"'Leave out' means to not put something away, or to exclude.",tip:"🔑 Leave out = not put away / exclude."},
+      {id:3,sentence:"She ______ a great idea during the meeting.",options:["came up with","came across","came into"],answer:"came up with",explanation:"'Come up with' means to think of or produce an idea or solution.",tip:"🔑 Come up with = think of an idea or solution."},
+      {id:4,sentence:"He ______ the volume because the music was too loud.",options:["turned down","turned off","turned up"],answer:"turned down",explanation:"'Turn down' means to reduce volume or reject an offer.",tip:"🔑 Turn down = reduce volume / reject an offer."},
+      {id:5,sentence:"I need to ______ some information about the course.",options:["find out","find off","find over"],answer:"find out",explanation:"'Find out' means to discover or learn information.",tip:"🔑 Find out = discover / learn new information."},
+      {id:6,sentence:"The meeting was ______ because the director was ill.",options:["called up","called in","called off"],answer:"called off",explanation:"'Call off' means to cancel a planned event.",tip:"🔑 Call off = cancel."},
+      {id:7,sentence:"Can you ______ the television? I'm trying to sleep.",options:["turn off","turn down","turn over"],answer:"turn off",explanation:"'Turn off' means to stop a device.",tip:"🔑 Turn off = stop a device completely."},
+      {id:8,sentence:"She ______ her grandmother's ring while cleaning the attic.",options:["came up with","came across","came into"],answer:"came across",explanation:"'Come across' means to find something unexpectedly.",tip:"🔑 Come across = find something by chance."},
+      {id:9,sentence:"I need to ______ early tomorrow — my flight is at 6am.",options:["get on","get up","get over"],answer:"get up",explanation:"'Get up' means to wake up and leave bed.",tip:"🔑 Get up = wake up and leave bed."},
+      {id:10,sentence:"He ______ the application form and sent it by email.",options:["filled up","filled in","filled over"],answer:"filled in",explanation:"'Fill in' (British) and 'fill out' (American) both mean to complete a form.",tip:"🔑 Fill in / fill out = complete a form."}
+    ]
+  },
+  {
+    id:5, title:"Mixed Phrasal Verbs II", subtitle:"Final B1 challenge — all categories", icon:"🏆",
+    accent:"#fbbf24", bg:"#09090b", headerBg:"#09090b", headerText:"#fef9c3", cardBg:"#18181b", text:"#f4f4f5",
+    questions:[
+      {id:1,topic:"Work",sentence:"The company ______ its main competitor last year.",options:["took on","took up","took over"],answer:"took over",explanation:"'Take over' means to gain control of a company or organisation.",tip:"🔑 Take over = gain control of a company or situation."},
+      {id:2,topic:"Relationships",sentence:"It took her months to ______ the break-up.",options:["get on with","get over","get through"],answer:"get over",explanation:"'Get over something' means to recover from an emotional difficulty.",tip:"🔑 Get over = recover from something difficult."},
+      {id:3,topic:"Daily life",sentence:"Could you ______ the groceries on your way home?",options:["pick out","pick on","pick up"],answer:"pick up",explanation:"'Pick up' means to collect something or someone.",tip:"🔑 Pick up = collect something or someone."},
+      {id:4,topic:"Movement",sentence:"The bus ______ before I could get on.",options:["pulled away","pulled over","pulled in"],answer:"pulled away",explanation:"'Pull away' means a vehicle starts moving and leaves.",tip:"🔑 Pull away = a vehicle starts moving and leaves."},
+      {id:5,topic:"Relationships",sentence:"They ______ after years of being best friends.",options:["fell out","fell for","fell behind"],answer:"fell out",explanation:"'Fall out with someone' means to have a serious argument.",tip:"🔑 Fall out = have a serious argument / end a friendship."},
+      {id:6,topic:"Work",sentence:"She had to ______ several deadlines to finish the report.",options:["put off","carry out","take on"],answer:"put off",explanation:"'Put off' means to postpone.",tip:"🔑 Put off = delay / postpone."},
+      {id:7,topic:"Daily life",sentence:"He ______ playing guitar when he was a teenager.",options:["took on","took up","took over"],answer:"took up",explanation:"'Take up' means to start a new hobby or activity.",tip:"🔑 Take up = start a new hobby or activity."},
+      {id:8,topic:"Movement",sentence:"We ______ early to make the most of the day.",options:["set up","set out","set off"],answer:"set off",explanation:"'Set off' means to begin a journey.",tip:"🔑 Set off = begin a journey."},
+      {id:9,topic:"Daily life",sentence:"I accidentally ______ my coffee all over the keyboard.",options:["knocked out","knocked over","knocked off"],answer:"knocked over",explanation:"'Knock over' means to accidentally cause something to fall or spill.",tip:"🔑 Knock over = accidentally cause something to fall or spill."},
+      {id:10,topic:"Relationships",sentence:"My new neighbours are very friendly — we really ______ straight away.",options:["hit it off","hit back","hit out"],answer:"hit it off",explanation:"'Hit it off' means to immediately like each other and get along well.",tip:"🔑 Hit it off = immediately get along well with someone."}
+    ]
+  }
+];
+
+const { useState, useEffect, useRef } = React;
+
+// ── Results / Print screen ──────────────────────────────────
+function ResultsScreen({ studentName, test, selected, score, timeSpent, onRetry, onMenu }) {
+  const [emailStatus, setEmailStatus] = useState("idle"); // idle | sending | sent | error
+  const hasSent = useRef(false);
+
+  const date = new Date().toLocaleDateString("fr-FR", { year:"numeric", month:"long", day:"numeric" });
+  const minutes = Math.floor(timeSpent / 60);
+  const seconds = timeSpent % 60;
+  const timeStr = `${minutes}m ${seconds}s`;
+
+  const detailRows = test.questions.map(q => ({
+    question: q.sentence,
+    given: selected[q.id] || "—",
+    correct: q.answer,
+    ok: selected[q.id] === q.answer
+  }));
+
+  const sendEmail = async () => {
+    if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
+      setEmailStatus("not_configured");
+      return;
+    }
+    setEmailStatus("sending");
+    try {
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+      const detail = detailRows.map((r,i) =>
+        `Q${i+1}: ${r.question}\n  → Réponse : ${r.given} ${r.ok ? "✓" : "✗ (correct: "+r.correct+")"}`
+      ).join("\n\n");
+
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email:    TRAINER_EMAIL,
+        student_name: studentName,
+        test_title:  test.title,
+        score:       `${score}/10`,
+        date:        date,
+        time_spent:  timeStr,
+        detail:      detail
+      });
+      setEmailStatus("sent");
+    } catch(e) {
+      console.error(e);
+      setEmailStatus("error");
+    }
+  };
+
+  useEffect(() => {
+    if (!hasSent.current) { hasSent.current = true; sendEmail(); }
+  }, []);
+
+  return (
+    <div style={{minHeight:"100vh",background:"#f8fafc",fontFamily:"Georgia,serif",color:"#1e293b"}}>
+      {/* Action bar — hidden on print */}
+      <div className="no-print" style={{background:"#1e293b",padding:"12px 20px",display:"flex",gap:"10px",alignItems:"center",flexWrap:"wrap"}}>
+        <button onClick={onMenu} style={{padding:"8px 16px",background:"transparent",border:"1px solid #475569",borderRadius:"8px",color:"#94a3b8",cursor:"pointer",fontSize:"13px"}}>← Menu</button>
+        <button onClick={onRetry} style={{padding:"8px 16px",background:"transparent",border:"1px solid #475569",borderRadius:"8px",color:"#94a3b8",cursor:"pointer",fontSize:"13px"}}>↺ Retry</button>
+        <button onClick={()=>window.print()} style={{padding:"8px 20px",background:"#f7c948",border:"none",borderRadius:"8px",color:"#1e293b",cursor:"pointer",fontSize:"13px",fontWeight:"bold",marginLeft:"auto"}}>🖨 Print / Save PDF</button>
+        <div style={{fontSize:"12px",color: emailStatus==="sent"?"#4ade80":emailStatus==="error"||emailStatus==="not_configured"?"#f87171":"#94a3b8"}}>
+          {emailStatus==="sending" && "📧 Sending..."}
+          {emailStatus==="sent" && "✓ Results sent to trainer"}
+          {emailStatus==="error" && "⚠ Email failed — please configure EmailJS"}
+          {emailStatus==="not_configured" && "⚠ EmailJS not configured yet (see instructions below)"}
+          {emailStatus==="idle" && ""}
+        </div>
+      </div>
+
+      {/* Printable area */}
+      <div className="print-area" style={{maxWidth:"720px",margin:"0 auto",padding:"32px 20px"}}>
+        {/* Header */}
+        <div style={{borderBottom:"3px solid #1e293b",paddingBottom:"16px",marginBottom:"24px"}}>
+          <div style={{fontSize:"10px",letterSpacing:"4px",color:"#64748b",fontFamily:"monospace",marginBottom:"6px"}}>CLOE PREPARATION · B1 · PHRASAL VERBS</div>
+          <h1 style={{fontSize:"26px",fontWeight:"normal",marginBottom:"4px"}}>{test.title}</h1>
+          <div style={{fontSize:"13px",color:"#64748b"}}>{test.subtitle}</div>
+        </div>
+
+        {/* Student info grid */}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px",marginBottom:"28px"}}>
+          {[
+            {label:"Student", value: studentName},
+            {label:"Date", value: date},
+            {label:"Time spent", value: timeStr},
+            {label:"Score", value: `${score} / 10 (${score*10}%)`, highlight: true}
+          ].map(item => (
+            <div key={item.label} style={{background: item.highlight ? (score>=8?"#f0fdf4":score>=5?"#fffbeb":"#fef2f2") : "#f8fafc",border:"1px solid #e2e8f0",borderRadius:"10px",padding:"14px 16px"}}>
+              <div style={{fontSize:"10px",letterSpacing:"2px",color:"#94a3b8",fontFamily:"monospace",marginBottom:"4px"}}>{item.label.toUpperCase()}</div>
+              <div style={{fontSize: item.highlight?"22px":"16px",fontWeight: item.highlight?"bold":"normal",color: item.highlight?(score>=8?"#16a34a":score>=5?"#b45309":"#dc2626"):"#1e293b"}}>{item.value}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Result badge */}
+        <div style={{textAlign:"center",padding:"16px",marginBottom:"28px",background: score>=8?"#f0fdf4":score>=5?"#fffbeb":"#fef2f2",borderRadius:"12px",border:`1px solid ${score>=8?"#86efac":score>=5?"#fde68a":"#fca5a5"}`}}>
+          <div style={{fontSize:"28px",marginBottom:"6px"}}>{score===10?"🏆":score>=8?"🌟":score>=5?"📚":"💪"}</div>
+          <div style={{fontSize:"16px",color: score>=8?"#166534":score>=5?"#92400e":"#991b1b"}}>
+            {score===10?"Perfect score — excellent work!":score>=8?"Very good — almost there!":score>=5?"Good effort — review the explanations.":"Keep practising — you'll get there!"}
+          </div>
+        </div>
+
+        {/* Detail table */}
+        <h2 style={{fontSize:"14px",letterSpacing:"2px",fontFamily:"monospace",color:"#64748b",marginBottom:"14px"}}>QUESTION BREAKDOWN</h2>
+        <table style={{width:"100%",borderCollapse:"collapse",fontSize:"13px"}}>
+          <thead>
+            <tr style={{background:"#f1f5f9"}}>
+              <th style={{padding:"10px 12px",textAlign:"left",fontFamily:"monospace",fontSize:"11px",letterSpacing:"1px",color:"#64748b",border:"1px solid #e2e8f0"}}>#</th>
+              <th style={{padding:"10px 12px",textAlign:"left",fontFamily:"monospace",fontSize:"11px",letterSpacing:"1px",color:"#64748b",border:"1px solid #e2e8f0"}}>QUESTION</th>
+              <th style={{padding:"10px 12px",textAlign:"left",fontFamily:"monospace",fontSize:"11px",letterSpacing:"1px",color:"#64748b",border:"1px solid #e2e8f0"}}>ANSWER GIVEN</th>
+              <th style={{padding:"10px 12px",textAlign:"left",fontFamily:"monospace",fontSize:"11px",letterSpacing:"1px",color:"#64748b",border:"1px solid #e2e8f0"}}>CORRECT</th>
+              <th style={{padding:"10px 12px",textAlign:"center",fontFamily:"monospace",fontSize:"11px",letterSpacing:"1px",color:"#64748b",border:"1px solid #e2e8f0"}}>✓/✗</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detailRows.map((r,i) => (
+              <tr key={i} style={{background: r.ok ? "#f0fdf4" : "#fef2f2"}}>
+                <td style={{padding:"9px 12px",border:"1px solid #e2e8f0",fontFamily:"monospace",color:"#94a3b8"}}>{i+1}</td>
+                <td style={{padding:"9px 12px",border:"1px solid #e2e8f0",fontStyle:"italic",color:"#374151"}}>{r.question.replace("______","______")}</td>
+                <td style={{padding:"9px 12px",border:"1px solid #e2e8f0",color: r.ok?"#166534":"#991b1b",fontWeight:"bold"}}>{r.given}</td>
+                <td style={{padding:"9px 12px",border:"1px solid #e2e8f0",color:"#166534"}}>{r.correct}</td>
+                <td style={{padding:"9px 12px",border:"1px solid #e2e8f0",textAlign:"center",fontSize:"16px"}}>{r.ok?"✓":"✗"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div style={{marginTop:"24px",fontSize:"11px",color:"#94a3b8",textAlign:"center",fontFamily:"monospace"}}>
+          CLOE — Compétence Linguistique en Ontario pour l'Emploi · {date}
+        </div>
+      </div>
+
+      {/* EmailJS setup instructions — shown only if not configured */}
+      {EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" && (
+        <div className="no-print" style={{maxWidth:"720px",margin:"0 auto 40px",padding:"0 20px"}}>
+          <div style={{background:"#fffbeb",border:"1px solid #fde68a",borderRadius:"14px",padding:"24px"}}>
+            <h3 style={{color:"#92400e",marginBottom:"12px",fontSize:"15px"}}>⚙️ Activate email sending — 5 minutes setup</h3>
+            <ol style={{color:"#78716c",fontSize:"13px",lineHeight:"2",paddingLeft:"18px"}}>
+              <li>Go to <strong>emailjs.com</strong> and create a free account</li>
+              <li>Click <strong>Add New Service</strong> → choose Gmail → connect <strong>lovenglishcherbourg@gmail.com</strong></li>
+              <li>Note your <strong>Service ID</strong> (e.g. service_abc123)</li>
+              <li>Click <strong>Email Templates</strong> → <strong>Create New Template</strong></li>
+              <li>In the template, add these variables: <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{student_name}}"}</code> <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{test_title}}"}</code> <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{score}}"}</code> <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{date}}"}</code> <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{time_spent}}"}</code> <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>{"{{detail}}"}</code></li>
+              <li>Note your <strong>Template ID</strong> and <strong>Public Key</strong> (in Account → API Keys)</li>
+              <li>Open this HTML file in a text editor and replace <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>YOUR_SERVICE_ID</code>, <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>YOUR_TEMPLATE_ID</code>, <code style={{background:"#fef3c7",padding:"1px 5px",borderRadius:"3px"}}>YOUR_PUBLIC_KEY</code> with your real values</li>
+              <li>Re-upload to Netlify — done! ✅</li>
+            </ol>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Quiz screen ─────────────────────────────────────────────
+function Quiz({ test, studentName, onBack, onFinish }) {
+  const [selected, setSelected] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [revealed, setRevealed] = useState({});
+  const [current, setCurrent] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    timerRef.current = setInterval(() => setSeconds(s => s+1), 1000);
+    return () => clearInterval(timerRef.current);
+  }, []);
+
+  const q = test.questions[current];
+  const score = test.questions.filter(q => selected[q.id] === q.answer).length;
+  const allAnswered = Object.keys(selected).length === test.questions.length;
+
+  const handleSubmit = () => {
+    clearInterval(timerRef.current);
+    setSubmitted(true);
+  };
+
+  const handleViewResults = () => {
+    onFinish(selected, score, seconds);
+  };
+
+  return (
+    <div style={{minHeight:"100vh",background:test.bg,color:test.text,fontFamily:"Georgia,serif"}}>
+      <div style={{background:test.headerBg,borderBottom:`3px solid ${test.accent}`,padding:"14px 20px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <button onClick={onBack} style={{background:"transparent",border:`1px solid ${test.accent}55`,borderRadius:"8px",padding:"7px 14px",color:test.accent,cursor:"pointer",fontSize:"13px"}}>← Menu</button>
+        <div style={{textAlign:"center"}}>
+          <div style={{fontSize:"11px",color:test.accent,fontFamily:"monospace"}}>{test.icon} {test.title}</div>
+          <div style={{fontSize:"11px",color:test.accent+"88",fontFamily:"monospace"}}>{studentName}</div>
+        </div>
+        <div style={{fontSize:"13px",color:test.accent,fontFamily:"monospace"}}>
+          {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}
+        </div>
+      </div>
+      <div style={{height:"3px",background:test.accent+"22"}}>
+        <div style={{height:"100%",background:test.accent,width:`${(Object.keys(selected).length/test.questions.length)*100}%`,transition:"width 0.4s"}}/>
+      </div>
+
+      <div style={{maxWidth:"660px",margin:"0 auto",padding:"24px 16px 60px"}}>
+        {submitted && (
+          <div style={{background:test.cardBg,border:`2px solid ${test.accent}`,borderRadius:"16px",padding:"22px",marginBottom:"24px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:"10px"}}>
+            <div>
+              <div style={{fontSize:"11px",color:test.accent,letterSpacing:"2px",fontFamily:"monospace",marginBottom:"4px"}}>YOUR SCORE</div>
+              <div style={{fontSize:"48px",fontWeight:"bold",color:test.accent,lineHeight:1}}>{score}<span style={{fontSize:"20px",opacity:0.4}}>/10</span></div>
+            </div>
+            <button onClick={handleViewResults} style={{padding:"12px 24px",background:test.accent,border:"none",borderRadius:"10px",color:test.headerBg||"#fff",cursor:"pointer",fontFamily:"inherit",fontSize:"14px",fontWeight:"bold"}}>
+              📄 View & Print Results
+            </button>
+          </div>
+        )}
+
+        <div style={{display:"flex",gap:"5px",flexWrap:"wrap",marginBottom:"16px"}}>
+          {test.questions.map((qs,i) => {
+            const done=selected[qs.id]; const correct=submitted&&selected[qs.id]===qs.answer; const wrong=submitted&&done&&!correct;
+            return <button key={i} onClick={()=>setCurrent(i)} style={{width:"30px",height:"30px",borderRadius:"6px",border:current===i?`2px solid ${test.accent}`:`1px solid ${test.accent}33`,background:wrong?"#fee2e2":correct?"#dcfce7":done?test.accent+"22":test.cardBg,color:wrong?"#dc2626":correct?"#16a34a":done?test.accent:test.accent+"66",fontSize:"10px",fontWeight:"bold",cursor:"pointer",fontFamily:"monospace"}}>{i+1}</button>;
+          })}
+        </div>
+
+        <div style={{background:test.cardBg,borderRadius:"18px",padding:"28px",border:`1px solid ${test.accent}22`,boxShadow:`0 4px 24px ${test.accent}11`}}>
+          {q.topic && <div style={{display:"inline-block",background:test.accent+"22",color:test.accent,border:`1px solid ${test.accent}44`,borderRadius:"20px",padding:"3px 12px",fontSize:"11px",fontFamily:"monospace",marginBottom:"14px"}}>{q.topic}</div>}
+          <div style={{fontSize:"10px",color:test.accent+"88",letterSpacing:"2px",fontFamily:"monospace",marginBottom:"12px"}}>QUESTION {current+1} OF {test.questions.length}</div>
+          <p style={{fontSize:"19px",lineHeight:"1.7",marginBottom:"22px",fontStyle:"italic"}}>{q.sentence}</p>
+          <div style={{display:"flex",flexDirection:"column",gap:"9px"}}>
+            {q.options.map((opt,i) => {
+              const isSel=selected[q.id]===opt; const isOk=submitted&&opt===q.answer; const isBad=submitted&&isSel&&opt!==q.answer;
+              return <button key={opt} onClick={()=>!submitted&&setSelected(p=>({...p,[q.id]:opt}))} style={{padding:"12px 16px",borderRadius:"10px",textAlign:"left",border:isOk?"2px solid #16a34a":isBad?"2px solid #dc2626":isSel?`2px solid ${test.accent}`:`1px solid ${test.accent}22`,background:isOk?"#f0fdf4":isBad?"#fef2f2":isSel?test.accent+"18":"transparent",color:isOk?"#166534":isBad?"#991b1b":isSel?test.accent:test.text,fontSize:"15px",cursor:submitted?"default":"pointer",fontFamily:"inherit",transition:"all 0.15s",display:"flex",alignItems:"center",gap:"10px"}}>
+                <span style={{width:"22px",height:"22px",borderRadius:"5px",flexShrink:0,background:isOk?"#16a34a":isBad?"#dc2626":isSel?test.accent:test.accent+"22",color:(isOk||isBad||isSel)?"white":test.accent,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"9px",fontWeight:"bold",fontFamily:"monospace"}}>{isOk?"✓":isBad?"✗":["A","B","C"][i]}</span>
+                {opt}
+              </button>;
+            })}
+          </div>
+          {submitted && <div style={{marginTop:"16px"}}>
+            <button onClick={()=>setRevealed(p=>({...p,[q.id]:!p[q.id]}))} style={{background:"transparent",border:`1px dashed ${test.accent}66`,borderRadius:"8px",padding:"7px 14px",color:test.accent,cursor:"pointer",fontSize:"13px",fontFamily:"inherit"}}>{revealed[q.id]?"▲ Hide":"▼ Explanation"}</button>
+            {revealed[q.id] && <div style={{marginTop:"10px",background:test.accent+"11",border:`1px solid ${test.accent}33`,borderRadius:"10px",padding:"14px 16px"}}>
+              <p style={{margin:"0 0 6px",fontSize:"13px",lineHeight:"1.7",opacity:0.85}}>{q.explanation}</p>
+              <p style={{margin:0,color:test.accent,fontSize:"13px"}}>{q.tip}</p>
+            </div>}
+          </div>}
+        </div>
+
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:"16px"}}>
+          <button onClick={()=>setCurrent(Math.max(0,current-1))} disabled={current===0} style={{padding:"10px 18px",borderRadius:"10px",border:`1px solid ${test.accent}33`,background:"transparent",color:current===0?test.accent+"22":test.accent+"88",cursor:current===0?"not-allowed":"pointer",fontFamily:"inherit"}}>← Previous</button>
+          {!submitted&&current===test.questions.length-1
+            ? <button onClick={()=>allAnswered&&handleSubmit()} style={{padding:"10px 24px",borderRadius:"10px",border:"none",background:allAnswered?test.accent:test.accent+"22",color:allAnswered?(test.headerBg||"#fff"):test.accent+"44",cursor:allAnswered?"pointer":"not-allowed",fontWeight:"bold",fontFamily:"inherit"}}>Submit →</button>
+            : <button onClick={()=>setCurrent(Math.min(test.questions.length-1,current+1))} disabled={current===test.questions.length-1} style={{padding:"10px 18px",borderRadius:"10px",border:`1px solid ${test.accent}33`,background:"transparent",color:current===test.questions.length-1?test.accent+"22":test.accent+"88",cursor:current===test.questions.length-1?"not-allowed":"pointer",fontFamily:"inherit"}}>Next →</button>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ─────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = useState("home"); // home | name | quiz | results
+  const [studentName, setStudentName] = useState("");
+  const [nameInput, setNameInput] = useState("");
+  const [activeTest, setActiveTest] = useState(null);
+  const [finalSelected, setFinalSelected] = useState({});
+  const [finalScore, setFinalScore] = useState(0);
+  const [finalTime, setFinalTime] = useState(0);
+
+  const startTest = (i) => { setActiveTest(i); setScreen("name"); };
+
+  const handleNameSubmit = () => {
+    if (nameInput.trim().length < 2) return;
+    setStudentName(nameInput.trim());
+    setScreen("quiz");
+  };
+
+  const handleFinish = (selected, score, time) => {
+    setFinalSelected(selected); setFinalScore(score); setFinalTime(time);
+    setScreen("results");
+  };
+
+  if (screen === "name") return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0f0f23,#1a1a3e)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Georgia,serif"}}>
+      <div style={{background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:"20px",padding:"40px 36px",maxWidth:"420px",width:"90%",textAlign:"center"}}>
+        <div style={{fontSize:"32px",marginBottom:"12px"}}>{TESTS[activeTest].icon}</div>
+        <h2 style={{color:"#fff",fontWeight:"normal",fontSize:"22px",marginBottom:"6px"}}>{TESTS[activeTest].title}</h2>
+        <p style={{color:"#6b6f8a",fontSize:"14px",marginBottom:"28px"}}>Please enter your name before starting.</p>
+        <input
+          value={nameInput}
+          onChange={e=>setNameInput(e.target.value)}
+          onKeyDown={e=>e.key==="Enter"&&handleNameSubmit()}
+          placeholder="Your full name"
+          autoFocus
+          style={{width:"100%",padding:"13px 16px",borderRadius:"10px",border:"1px solid rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.08)",color:"#fff",fontSize:"16px",fontFamily:"inherit",outline:"none",marginBottom:"16px",textAlign:"center"}}
+        />
+        <button onClick={handleNameSubmit} disabled={nameInput.trim().length<2} style={{width:"100%",padding:"13px",borderRadius:"10px",border:"none",background:nameInput.trim().length>=2?"linear-gradient(90deg,#f7c948,#f4a225)":"rgba(255,255,255,0.05)",color:nameInput.trim().length>=2?"#1a1428":"#4a4d6a",fontWeight:"bold",fontSize:"16px",cursor:nameInput.trim().length>=2?"pointer":"not-allowed",fontFamily:"inherit"}}>
+          Start Test →
+        </button>
+        <button onClick={()=>setScreen("home")} style={{marginTop:"12px",background:"transparent",border:"none",color:"#4a4d6a",cursor:"pointer",fontSize:"13px",fontFamily:"inherit"}}>← Back</button>
+      </div>
+    </div>
+  );
+
+  if (screen === "quiz") return (
+    <Quiz
+      test={TESTS[activeTest]}
+      studentName={studentName}
+      onBack={()=>setScreen("home")}
+      onFinish={handleFinish}
+    />
+  );
+
+  if (screen === "results") return (
+    <ResultsScreen
+      studentName={studentName}
+      test={TESTS[activeTest]}
+      selected={finalSelected}
+      score={finalScore}
+      timeSpent={finalTime}
+      onRetry={()=>setScreen("quiz")}
+      onMenu={()=>setScreen("home")}
+    />
+  );
+
+  return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0f0f23,#1a1a3e,#0f0f23)",fontFamily:"Georgia,serif",color:"#f0ece2"}}>
+      <div style={{textAlign:"center",padding:"48px 20px 32px"}}>
+        <div style={{fontSize:"10px",letterSpacing:"5px",color:"#34d399",fontFamily:"monospace",fontWeight:"bold",marginBottom:"10px"}}>CLOE PREPARATION · B1</div>
+        <h1 style={{fontSize:"clamp(24px,5vw,42px)",fontWeight:"normal",margin:"0 0 8px",color:"#fff"}}>Phrasal Verbs</h1>
+        <p style={{color:"#6b6f8a",fontSize:"15px",margin:0}}>5 tests · 50 questions · results sent to trainer</p>
+      </div>
+      <div style={{maxWidth:"820px",margin:"0 auto",padding:"0 16px 60px",display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:"14px"}}>
+        {TESTS.map((t,i) => (
+          <button key={t.id} className="card" onClick={()=>startTest(i)} style={{background:"rgba(255,255,255,0.04)",border:`1px solid ${t.accent}33`,borderRadius:"18px",padding:"24px 20px",textAlign:"left",cursor:"pointer",transition:"all 0.25s ease",animation:`fadeUp 0.4s ease ${i*0.08}s both`}}>
+            <div style={{fontSize:"28px",marginBottom:"12px"}}>{t.icon}</div>
+            <div style={{fontSize:"10px",letterSpacing:"3px",color:t.accent,fontFamily:"monospace",fontWeight:"bold",marginBottom:"5px"}}>TEST {t.id}</div>
+            <div style={{fontSize:"18px",color:"#f0ece2",marginBottom:"5px"}}>{t.title}</div>
+            <div style={{fontSize:"12px",color:"#6b6f8a",marginBottom:"16px",lineHeight:"1.5"}}>{t.subtitle}</div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{background:t.accent+"22",color:t.accent,border:`1px solid ${t.accent}44`,borderRadius:"20px",padding:"3px 10px",fontSize:"11px",fontFamily:"monospace"}}>10 questions</span>
+              <span style={{color:t.accent,fontSize:"16px"}}>→</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <p style={{textAlign:"center",color:"#2a2d4a",fontSize:"12px",paddingBottom:"24px"}}>CLOE — Compétence Linguistique en Ontario pour l'Emploi</p>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
